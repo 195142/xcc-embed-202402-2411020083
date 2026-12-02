@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <title>STM32 环境监测</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2c;--line:#1a3046;--muted:#91a8bd;--cyan:#6de0eb;--green:#61e7b1;--amber:#ffd277;--red:#ff7882}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#17354b 0,transparent 48%),var(--bg);color:#edf7ff;font:15px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    main{width:min(100%,760px);margin:auto;padding:26px 18px 38px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.mark{width:42px;height:42px;border:1px solid #28536a;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:23px;background:#10283a}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--muted)}h1{font-size:19px;margin:1px 0 0}.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#71869a}.dot.ok{background:var(--green);box-shadow:0 0 12px #61e7b188}.dot.bad{background:var(--red)}
+    .panel{background:linear-gradient(155deg,#102238,#0a1727 75%);border:1px solid #1a344b;border-radius:22px;padding:22px;box-shadow:0 18px 42px #0003}.readings{display:grid;grid-template-columns:1fr 1fr;gap:14px}.metric{min-height:176px;border:1px solid var(--line);border-radius:17px;padding:17px;background:#0a1725aa;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-45px;bottom:-55px;background:#6de0eb12}.metric.hum:after{background:#61e7b115}.label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.symbol{color:var(--cyan);font-size:18px}.hum .symbol{color:var(--green)}.value{font-size:clamp(48px,13vw,70px);line-height:1.14;letter-spacing:-.055em;font-weight:650;margin:23px 0 3px}.unit{font-size:20px;letter-spacing:0;color:var(--muted);margin-left:5px}.sub{color:var(--muted);font-size:12px}.section{margin-top:17px}.state{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;border-radius:14px;background:#071522;border:1px solid var(--line)}.state-title{font-weight:600}.state-desc{font-size:12px;color:var(--muted);margin-top:3px}.badge{border:1px solid #24533f;color:var(--green);background:#0b2a21;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap}.badge.warn{color:var(--amber);border-color:#66502b;background:#2e2514}.badge.err{color:var(--red);border-color:#623440;background:#301922}.chart-head{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 10px}.chart-head strong{font-size:14px}.chart-head span{font-size:11px;color:var(--muted)}canvas{width:100%;height:150px;display:block}.foot{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px}.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.hint{font-size:11px;color:var(--muted);max-width:390px}button{border:0;border-radius:12px;padding:11px 17px;background:linear-gradient(135deg,#65e3d5,#56cfae);color:#06221e;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 20px #44cbb522}button:disabled{opacity:.58;cursor:wait}.toast{min-height:20px;margin-top:8px;text-align:right;color:var(--muted);font-size:12px}.small{color:var(--muted);font-size:11px;margin-top:18px;text-align:center}
+    @media(max-width:480px){main{padding:19px 13px 30px}.panel{padding:15px;border-radius:19px}.metric{min-height:150px;padding:13px}.readings{gap:9px}.value{margin-top:21px}.actions{align-items:flex-start;flex-direction:column}button{width:100%}.hint{max-width:none}.toast{text-align:center}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="mark">⌁</div><div><div class="eyebrow">SERIAL ENVIRONMENT MONITOR</div><h1>实验4 · 温湿度监测</h1></div></div>
+    <div class="pill"><i id="dot" class="dot"></i><span id="connection">串口连接中</span></div>
+  </header>
+  <section class="panel">
+    <div class="readings">
+      <article class="metric"><div class="label"><span>环境温度</span><span class="symbol">℃</span></div><div class="value"><span id="temp">--.-</span><span class="unit">°C</span></div><div class="sub">来自板载 DHT11 的最新有效样本</div></article>
+      <article class="metric hum"><div class="label"><span>相对湿度</span><span class="symbol">％</span></div><div class="value"><span id="humidity">--.-</span><span class="unit">%</span></div><div class="sub">保留一位小数 · 实时采集</div></article>
+    </div>
+    <div class="section state"><div><div class="state-title" id="stateTitle">正在等待开发板数据</div><div class="state-desc" id="stateDesc">电脑通过 USB 串口接收，网页仅读取本机缓存</div></div><span id="badge" class="badge warn">等待数据</span></div>
+    <div class="chart-head"><strong>温湿度趋势</strong><span>最近 180 个有效样本</span></div>
+    <canvas id="chart" aria-label="最近温度和湿度趋势图"></canvas>
+    <div class="foot"><span id="updated">更新时间：尚无有效样本</span><span id="age">采集周期约 2 秒</span></div>
+    <div class="actions"><div class="hint">点击后使用电脑本地日期时间；仅在开发板返回实际日期包的 <b>TIME,OK</b> 后显示成功。</div><button id="sync">同步电脑时间</button></div>
+    <div class="toast" id="syncText">尚未校时</div>
+  </section>
+  <div class="small">STM32F407ZET6 · USART1 115200 8-N-1 · HTTP 8765</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), canvas=$('chart'), ctx=canvas.getContext('2d');let last={history:[]};
+function draw(){const dpr=window.devicePixelRatio||1,box=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(box.width*dpr));canvas.height=Math.round(150*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const w=box.width,h=150,p=10;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#1a3046';ctx.lineWidth=1;for(let i=0;i<4;i++){const y=p+i*(h-2*p)/3;ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(w-p,y);ctx.stroke()}const a=last.history||[];if(a.length<2){ctx.fillStyle='#91a8bd';ctx.font='12px system-ui';ctx.fillText('等待有效采样后显示趋势',p,h/2);return}const series=[{k:'temperature',c:'#6de0eb',min:0,max:50},{k:'humidity',c:'#61e7b1',min:0,max:100}];for(const s of series){ctx.beginPath();a.forEach((v,i)=>{const x=p+i*(w-2*p)/(a.length-1),y=h-p-(Math.max(s.min,Math.min(s.max,v[s.k]))-s.min)/(s.max-s.min)*(h-2*p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke()}}
+function statusText(d){const connected=d.connected; $('dot').className='dot '+(connected?'ok':'bad');$('connection').textContent=connected?'串口已连接':'串口断开';let title,badge,kind,desc;if(!connected){title='电脑串口未连接';badge='离线';kind='err';desc='检查 USB 数据线、串口号与板卡供电；服务会自动尝试重连'}else if(d.sensor_status==='error'){title='DHT11 采集异常';badge='传感器错误';kind='err';desc=(d.sensor_error||'传感器返回错误')+' · 页面继续保留上次有效读数'}else if(d.stale){title='有效样本已过期';badge='数据过期';kind='warn';desc='超过 7 秒未收到新样本；检查传感器与串口数据'}else if(d.sensor_status==='ok'){title='采集与串口通信正常';badge='数据新鲜';kind='';desc=`样本序号 ${d.seq??'—'} · 每秒读取电脑缓存，不会重复触发采样`}else{title='正在等待开发板数据';badge='等待数据';kind='warn';desc='串口已打开，等待第一条有效 ENV 消息'}$('stateTitle').textContent=title;$('badge').textContent=badge;$('badge').className='badge '+kind;$('stateDesc').textContent=desc}
+async function refresh(){try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();last=d;if(d.temperature!==null)$('temp').textContent=Number(d.temperature).toFixed(1);if(d.humidity!==null)$('humidity').textContent=Number(d.humidity).toFixed(1);statusText(d);$('updated').textContent='更新时间：'+(d.received_at||'尚无有效样本');$('age').textContent=d.age_seconds===null?'采集周期约 2 秒':`样本已接收 ${d.age_seconds} 秒`;$('syncText').textContent=d.sync_message||'尚未校时';$('sync').disabled=d.sync_status==='pending'||!d.connected;draw()}catch(e){$('stateTitle').textContent='网页服务暂不可用';$('stateDesc').textContent='请确认电脑上的 server.py 正在运行';$('badge').textContent='服务离线';$('badge').className='badge err';$('sync').disabled=true}}
+$('sync').addEventListener('click',async()=>{const b=$('sync');b.disabled=true;$('syncText').textContent='正在排队等待开发板确认…';try{const r=await fetch('/api/sync',{method:'POST'});const d=await r.json();$('syncText').textContent=d.message;if(!r.ok)throw new Error(d.message);await refresh()}catch(e){$('syncText').textContent=e.message}finally{setTimeout(refresh,500);}});window.addEventListener('resize',draw);refresh();setInterval(refresh,1000);
+</script>
+</body>
+</html>

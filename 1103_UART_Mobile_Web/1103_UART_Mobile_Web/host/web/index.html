@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="format-detection" content="telephone=no">
+<title>环境监测 · 串口上报</title>
+<link rel="stylesheet" href="/static/style.css?v=9">
+</head>
+<body>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="dot" id="dot"></span>
+      <span class="brand-text">数据监测站</span>
+      <span class="mode" id="mode" hidden>模拟</span>
+    </div>
+    <div class="addr" id="addr">—</div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="hero">
+    <p class="kicker">SERIAL TO WEB · 环境监测</p>
+    <h1>实时温湿度</h1>
+    <p class="sub"><span id="clock">—</span><span class="sep" id="link">·</span></p>
+  </section>
+
+  <div class="metrics">
+    <section class="metric temp">
+      <div class="metric-head">
+        <span class="label">温度</span>
+        <span class="label-en">TEMPERATURE</span>
+      </div>
+      <div class="metric-body">
+        <div class="value-row">
+          <span class="value" id="temp">--</span><span class="unit">°C</span>
+        </div>
+        <canvas class="spark" id="spark-temp" width="220" height="70"></canvas>
+      </div>
+      <p class="range" id="temp-range">MIN -- / MAX --</p>
+    </section>
+
+    <section class="metric humi">
+      <div class="metric-head">
+        <span class="label">相对湿度</span>
+        <span class="label-en">HUMIDITY</span>
+      </div>
+      <div class="metric-body">
+        <div class="value-row">
+          <span class="value" id="humi">--</span><span class="unit">%RH</span>
+        </div>
+        <canvas class="spark" id="spark-humi" width="220" height="70"></canvas>
+      </div>
+      <p class="range" id="humi-range">MIN -- / MAX --</p>
+    </section>
+  </div>
+
+  <section class="card trend">
+    <div class="card-head">
+      <h2>环境趋势</h2>
+      <span class="samples" id="samples">0 SAMPLES</span>
+    </div>
+    <div class="legend">
+      <span><i class="line temp-line"></i>温度 °C</span>
+      <span><i class="line humi-line"></i>湿度 %RH</span>
+    </div>
+    <canvas id="chart" width="700" height="300"></canvas>
+    <div class="axis">
+      <span id="axis-start">—</span>
+      <span class="axis-note">各曲线独立量程</span>
+      <span id="axis-end">—</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="cell">
+      <span class="cell-label">电脑收到数据的时间</span>
+      <span class="cell-value" id="recv">—</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">采集序号</span>
+      <span class="cell-value" id="seq">—</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">开发板时间</span>
+      <span class="cell-value" id="devclock">—</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">传感器状态</span>
+      <span class="cell-value" id="sensor">—</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">数据时效</span>
+      <span class="cell-value" id="age">—</span>
+    </div>
+    <div class="cell">
+      <span class="cell-label">采样窗口</span>
+      <span class="cell-value" id="window">180 点</span>
+    </div>
+  </section>
+
+  <section class="sync">
+    <button id="sync-btn" type="button">使用上位机时间校准开发板</button>
+    <p class="sync-msg" id="sync-msg">尚未校时</p>
+    <p class="sync-sub" id="sync-sub"></p>
+  </section>
+
+  <footer class="foot">
+    <span>SERIAL TO WEB · LOCAL NETWORK · <span id="baud">115200</span> BPS</span>
+    <span id="stats">—</span>
+    <span class="mono">UI v9</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js?v=9"></script>
+</body>
+</html>
